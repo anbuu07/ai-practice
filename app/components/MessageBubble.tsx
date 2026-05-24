@@ -18,7 +18,7 @@ export default function MessageBubble({ message: msg, copied, onCopy }: Props) {
   if (msg.role === "user") {
     return (
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <div style={{ background: "rgba(0, 0, 0, 0.1)", padding: "10px 16px", borderRadius: "18px 18px 4px 18px", maxWidth: "65%", fontSize: 14, lineHeight: 1.65 }}>
+        <div style={{ background: "linear-gradient(135deg,#a855f7,#7c6aff)", padding: "10px 16px", borderRadius: "18px 18px 4px 18px", maxWidth: "75%", fontSize: 14, lineHeight: 1.65 }}>
           {msg.content}
         </div>
       </div>

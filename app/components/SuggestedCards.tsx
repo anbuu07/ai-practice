@@ -57,7 +57,7 @@ const CARDS: Card[] = [
 
 export default function SuggestedCards({ onSend }: Props) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14, width: "100%", maxWidth: 660 }}>
+    <div className="grid grid-cols-1 sm:grid-cols-3 w-full" style={{ gap: 14, maxWidth: 660 }}>
       {CARDS.map((card) => (
         <button
           key={card.title}

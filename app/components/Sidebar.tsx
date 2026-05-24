@@ -17,7 +17,7 @@ const glass = {
 
 export default function Sidebar({ chats, activeChatId, onNewChat, onSelectChat }: Props) {
   return (
-    <div className="p-3 flex-shrink-0" style={{ width: 248 }}>
+    <div className="hidden md:block p-3 flex-shrink-0" style={{ width: 248 }}>
       <aside style={{ ...glass, borderRadius: 18, height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
 
         {/* Logo */}

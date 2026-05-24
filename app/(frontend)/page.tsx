@@ -30,13 +30,15 @@ export default function Home() {
   const [selectedModel, setSelectedModel] = useState(MODELS[0]);
   const [modelOpen, setModelOpen] = useState(false);
   const modelRef = useRef<HTMLDivElement>(null);
+  const mobileModelRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const activeChat = chats.find((c) => c.id === activeChatId) ?? null;
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
-      if (modelRef.current && !modelRef.current.contains(e.target as Node)) {
+      const t = e.target as Node;
+      if (!modelRef.current?.contains(t) && !mobileModelRef.current?.contains(t)) {
         setModelOpen(false);
       }
     }
@@ -136,10 +138,99 @@ export default function Home() {
         onSelectChat={setActiveChatId}
       />
 
-      <main className="flex-1 flex flex-col min-w-0 py-3 pr-3 overflow-hidden">
+      <main className="flex-1 flex flex-col min-w-0 py-3 px-3 md:pl-0 md:pr-3 overflow-hidden">
 
-        {/* Model selector */}
-        <div className="flex items-center justify-between mb-4 px-1">
+        {/* Mobile: chat header — back | title | model */}
+        {activeChat && (
+          <div className="flex md:hidden items-center gap-2 mb-3">
+            <button
+              onClick={() => setActiveChatId(null)}
+              style={{ background: "none", border: "none", cursor: "pointer", color: "white", padding: "4px 2px", flexShrink: 0, display: "flex", alignItems: "center" }}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+            <span className="flex-1 text-center truncate" style={{ fontSize: 15, fontWeight: 600 }}>
+              {activeChat.title || "Symptom AI"}
+            </span>
+            <div ref={mobileModelRef} style={{ position: "relative", flexShrink: 0 }}>
+              <button
+                onClick={() => setModelOpen((o) => !o)}
+                style={{ ...glass, borderRadius: 20, display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", fontSize: 11, color: "rgba(255,255,255,0.75)", cursor: "pointer", border: modelOpen ? "1px solid rgba(168,85,247,0.5)" : glass.border }}
+              >
+                <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#a855f7", flexShrink: 0 }} />
+                {selectedModel.label}
+                <svg width="8" height="5" viewBox="0 0 10 6" fill="none" style={{ transform: modelOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}>
+                  <path d="M1 1l4 4 4-4" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+              </button>
+              {modelOpen && (
+                <div style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, minWidth: 220, ...glass, borderRadius: 12, overflow: "hidden", zIndex: 50 }}>
+                  {MODELS.map((m) => (
+                    <button
+                      key={m.id}
+                      onClick={() => { setSelectedModel(m); setModelOpen(false); }}
+                      style={{
+                        display: "flex", flexDirection: "column", alignItems: "flex-start", width: "100%",
+                        padding: "10px 14px", fontSize: 12, cursor: "pointer", border: "none", textAlign: "left",
+                        background: m.id === selectedModel.id ? "rgba(168,85,247,0.18)" : "transparent",
+                        color: m.id === selectedModel.id ? "white" : "rgba(255,255,255,0.65)",
+                        borderLeft: m.id === selectedModel.id ? "2px solid #a855f7" : "2px solid transparent",
+                      }}
+                      className="hover:text-white hover:bg-white/5 transition-colors"
+                    >
+                      <span style={{ fontWeight: m.id === selectedModel.id ? 600 : 400 }}>{m.label}</span>
+                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 }}>{m.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Mobile: empty state model selector */}
+        {!activeChat && (
+          <div className="flex md:hidden mb-4">
+            <div ref={mobileModelRef} style={{ position: "relative" }}>
+              <button
+                onClick={() => setModelOpen((o) => !o)}
+                style={{ ...glass, borderRadius: 10, display: "flex", alignItems: "center", gap: 6, padding: "7px 13px", fontSize: 13, color: "rgba(255,255,255,0.75)", cursor: "pointer", border: modelOpen ? "1px solid rgba(168,85,247,0.5)" : glass.border }}
+              >
+                <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#a855f7", boxShadow: "0 0 6px #a855f7", flexShrink: 0 }} />
+                {selectedModel.label}
+                <svg width="9" height="5" viewBox="0 0 10 6" fill="none" style={{ transform: modelOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}>
+                  <path d="M1 1l4 4 4-4" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+              </button>
+              {modelOpen && (
+                <div style={{ position: "absolute", top: "calc(100% + 6px)", left: 0, minWidth: 220, ...glass, borderRadius: 12, overflow: "hidden", zIndex: 50 }}>
+                  {MODELS.map((m) => (
+                    <button
+                      key={m.id}
+                      onClick={() => { setSelectedModel(m); setModelOpen(false); }}
+                      style={{
+                        display: "flex", flexDirection: "column", alignItems: "flex-start", width: "100%",
+                        padding: "10px 14px", fontSize: 12, cursor: "pointer", border: "none", textAlign: "left",
+                        background: m.id === selectedModel.id ? "rgba(168,85,247,0.18)" : "transparent",
+                        color: m.id === selectedModel.id ? "white" : "rgba(255,255,255,0.65)",
+                        borderLeft: m.id === selectedModel.id ? "2px solid #a855f7" : "2px solid transparent",
+                      }}
+                      className="hover:text-white hover:bg-white/5 transition-colors"
+                    >
+                      <span style={{ fontWeight: m.id === selectedModel.id ? 600 : 400 }}>{m.label}</span>
+                      <span style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 }}>{m.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Desktop model selector */}
+        <div className="hidden md:flex items-center justify-between mb-4 px-1">
           <div ref={modelRef} style={{ position: "relative" }}>
             <button
               onClick={() => setModelOpen((o) => !o)}
@@ -152,7 +243,6 @@ export default function Home() {
                 <path d="M1 1l4 4 4-4" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
             </button>
-
             {modelOpen && (
               <div style={{ position: "absolute", top: "calc(100% + 6px)", left: 0, minWidth: 240, ...glass, borderRadius: 12, overflow: "hidden", zIndex: 50 }}>
                 {MODELS.map((m) => (
@@ -178,7 +268,7 @@ export default function Home() {
         </div>
 
         {!activeChat ? (
-          <div className="flex-1 flex flex-col items-center justify-center overflow-y-auto pb-4">
+          <div className="flex-1 flex flex-col items-center justify-center overflow-y-auto pb-4" style={{ minHeight: 0 }}>
             <EmptyState />
             <ChatInput
               variant="empty"
@@ -187,11 +277,13 @@ export default function Home() {
               onSend={sendMessage}
               onChange={setInput}
             />
-            <SuggestedCards onSend={sendMessage} />
+            <div className="hidden sm:block w-full" style={{ maxWidth: 660 }}>
+              <SuggestedCards onSend={sendMessage} />
+            </div>
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto px-4 pb-6">
+            <div className="flex-1 overflow-y-auto px-2 md:px-4 pb-6">
               <div style={{ maxWidth: 700, margin: "0 auto" }}>
                 {activeChat.messages.map((msg) => (
                   <div key={msg.id} style={{ marginBottom: 24 }}>
